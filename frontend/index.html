@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Servis Rota Admin</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">SR</span>
+          <div>
+            <h1>Servis Rota</h1>
+            <p>Admin Paneli</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Panel sekmeleri">
+          <button class="nav-tab active" type="button" data-view="overview">Ozet</button>
+          <button class="nav-tab" type="button" data-view="lines">Hatlar</button>
+          <button class="nav-tab" type="button" data-view="passengers">Personel</button>
+          <button class="nav-tab" type="button" data-view="drivers">Suruculer</button>
+          <button class="nav-tab" type="button" data-view="shuttles">Servisler</button>
+          <button class="nav-tab" type="button" data-view="routes">Rotalar</button>
+          <button class="nav-tab" type="button" data-view="reports">Raporlar</button>
+          <button class="nav-tab" type="button" data-view="map">Harita</button>
+          <button class="nav-tab hidden" type="button" data-view="driverRoutes" data-role="Driver">Bugunku Rota</button>
+        </nav>
+
+        <button class="ghost-button" id="logoutButton" type="button">Cikis</button>
+      </aside>
+
+      <section class="workspace">
+        <section class="login-panel" id="loginPanel">
+          <form class="login-form" id="loginForm">
+            <h2>Admin Girisi</h2>
+            <label>
+              E-posta
+              <input id="emailInput" type="email" value="admin@example.com" autocomplete="email" required />
+            </label>
+            <label>
+              Sifre
+              <input id="passwordInput" type="password" value="admin123" autocomplete="current-password" required />
+            </label>
+            <button class="primary-button" type="submit">Giris Yap</button>
+            <p class="form-message" id="loginMessage"></p>
+          </form>
+        </section>
+
+        <section class="dashboard hidden" id="dashboard">
+          <header class="topbar">
+            <div>
+              <p class="eyebrow" id="userRole">Admin</p>
+              <h2 id="viewTitle">Ozet</h2>
+            </div>
+            <button class="secondary-button" id="refreshButton" type="button">Yenile</button>
+          </header>
+
+          <section class="status-grid" id="overviewView">
+            <article class="metric">
+              <span>Hat</span>
+              <strong id="lineCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Personel</span>
+              <strong id="passengerCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Surucu</span>
+              <strong id="driverCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Servis</span>
+              <strong id="shuttleCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Rota Kaydi</span>
+              <strong id="routeCount">0</strong>
+            </article>
+          </section>
+
+          <section class="view hidden" id="linesView">
+            <form class="toolbar-form" id="lineForm">
+              <input name="line_name" placeholder="Hat adi" required />
+              <input name="description" placeholder="Aciklama" />
+              <input name="start_latitude" placeholder="Baslangic lat" type="number" step="0.000001" />
+              <input name="start_longitude" placeholder="Baslangic lng" type="number" step="0.000001" />
+              <input name="end_latitude" placeholder="Bitis lat" type="number" step="0.000001" />
+              <input name="end_longitude" placeholder="Bitis lng" type="number" step="0.000001" />
+              <input name="estimated_duration_minutes" placeholder="Sure dk" type="number" min="1" />
+              <button class="primary-button" type="submit">Hat Ekle</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hat</th>
+                    <th>Sure</th>
+                    <th>Personel</th>
+                    <th>Durum</th>
+                    <th>Islem</th>
+                  </tr>
+                </thead>
+                <tbody id="linesTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="view hidden" id="passengersView">
+            <form class="toolbar-form" id="passengerForm">
+              <input name="full_name" placeholder="Ad soyad" required />
+              <input name="email" placeholder="E-posta" type="email" required />
+              <input name="password" placeholder="Sifre" type="password" required />
+              <input name="phone_number" placeholder="Telefon" />
+              <input name="home_address" placeholder="Ev adresi" required />
+              <input name="latitude" placeholder="Lat" type="number" step="0.000001" required />
+              <input name="longitude" placeholder="Lng" type="number" step="0.000001" required />
+              <select name="assigned_line_id" id="passengerLineSelect">
+                <option value="">Hat sec</option>
+              </select>
+              <button class="primary-button" type="submit">Personel Ekle</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Personel</th>
+                    <th>Adres</th>
+                    <th>Hat</th>
+                    <th>Durum</th>
+                    <th>Islem</th>
+                  </tr>
+                </thead>
+                <tbody id="passengersTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="view hidden" id="driversView">
+            <form class="toolbar-form" id="driverForm">
+              <input name="full_name" placeholder="Ad soyad" required />
+              <input name="email" placeholder="E-posta" type="email" required />
+              <input name="password" placeholder="Sifre" type="password" required />
+              <input name="phone_number" placeholder="Telefon" />
+              <button class="primary-button" type="submit">Surucu Ekle</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Surucu</th>
+                    <th>E-posta</th>
+                    <th>Telefon</th>
+                    <th>Durum</th>
+                    <th>Islem</th>
+                  </tr>
+                </thead>
+                <tbody id="driversTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="view hidden" id="shuttlesView">
+            <form class="toolbar-form" id="shuttleForm">
+              <input name="license_plate" placeholder="Plaka" required />
+              <input name="seat_capacity" placeholder="Koltuk" type="number" min="1" required />
+              <input name="vehicle_model" placeholder="Model" />
+              <select name="current_driver_id" id="shuttleDriverSelect">
+                <option value="">Surucu sec</option>
+              </select>
+              <select name="line_id" id="shuttleLineSelect">
+                <option value="">Hat sec</option>
+              </select>
+              <button class="primary-button" type="submit">Servis Ekle</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plaka</th>
+                    <th>Kapasite</th>
+                    <th>Surucu</th>
+                    <th>Hat</th>
+                    <th>Islem</th>
+                  </tr>
+                </thead>
+                <tbody id="shuttlesTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="view hidden" id="mapView">
+            <div class="map-toolbar">
+              <label>
+                Hat filtresi
+                <select id="mapLineFilter">
+                  <option value="">Tum hatlar</option>
+                </select>
+              </label>
+              <label class="checkbox-label">
+                <input id="mapActiveOnly" type="checkbox" checked />
+                Sadece aktif personel
+              </label>
+            </div>
+            <div class="map-layout">
+              <div class="map-board" id="mapBoard" aria-label="Personel konumlari"></div>
+              <div class="map-list">
+                <h3>Konumlar</h3>
+                <div id="mapList"></div>
+                <div class="map-detail" id="mapDetail">
+                  <span>Bir marker sec</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view hidden" id="routesView">
+            <form class="toolbar-form" id="routeForm">
+              <input name="route_date" id="routeDateInput" type="date" required />
+              <select name="line_id" id="routeLineSelect" required>
+                <option value="">Hat sec</option>
+              </select>
+              <button class="primary-button" type="submit">Rota Olustur</button>
+              <button class="secondary-button" id="loadRoutesButton" type="button">Listele</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sira</th>
+                    <th>Personel</th>
+                    <th>Servis</th>
+                    <th>Surucu</th>
+                    <th>Durum</th>
+                    <th>Islem</th>
+                  </tr>
+                </thead>
+                <tbody id="routesTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="view hidden" id="driverRoutesView">
+            <div class="toolbar-form">
+              <input id="driverRouteDateInput" type="date" />
+              <button class="secondary-button" id="loadDriverRoutesButton" type="button">Rotalarimi Listele</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sira</th>
+                    <th>Personel</th>
+                    <th>Adres</th>
+                    <th>Telefon</th>
+                    <th>Durum</th>
+                    <th>Islem</th>
+                  </tr>
+                </thead>
+                <tbody id="driverRoutesTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="view hidden" id="reportsView">
+            <form class="toolbar-form" id="reportForm">
+              <input name="date" id="reportDateInput" type="date" required />
+              <button class="primary-button" type="submit">Raporu Getir</button>
+            </form>
+
+            <section class="status-grid">
+              <article class="metric">
+                <span>Toplam Rota</span>
+                <strong id="reportTotalRoutes">0</strong>
+              </article>
+              <article class="metric">
+                <span>Planlanan</span>
+                <strong id="reportScheduled">0</strong>
+              </article>
+              <article class="metric">
+                <span>Devam Eden</span>
+                <strong id="reportInProgress">0</strong>
+              </article>
+              <article class="metric">
+                <span>Tamamlanan</span>
+                <strong id="reportCompleted">0</strong>
+              </article>
+              <article class="metric">
+                <span>Iptal</span>
+                <strong id="reportCancelled">0</strong>
+              </article>
+            </section>
+
+            <div class="report-grid">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Hat</th>
+                      <th>Toplam</th>
+                      <th>Tamamlanan</th>
+                      <th>Iptal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportLinesTable"></tbody>
+                </table>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Surucu</th>
+                      <th>Toplam</th>
+                      <th>Tamamlanan</th>
+                      <th>Iptal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportDriversTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <p class="form-message" id="appMessage"></p>
+        </section>
+      </section>
+    </main>
+
+    <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <form class="modal-card" id="editModalForm">
+        <header class="modal-header">
+          <h2 id="modalTitle">Duzenle</h2>
+          <button class="icon-button" type="button" id="modalCloseButton" aria-label="Kapat">x</button>
+        </header>
+        <div class="modal-grid" id="modalFields"></div>
+        <p class="form-message" id="modalMessage"></p>
+        <footer class="modal-actions">
+          <button class="secondary-button" type="button" id="modalCancelButton">Iptal</button>
+          <button class="primary-button" type="submit">Kaydet</button>
+        </footer>
+      </form>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
